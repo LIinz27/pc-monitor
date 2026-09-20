@@ -1,0 +1,96 @@
+@import "tailwindcss";
+
+:root {
+  /* "Snow Bengal Dark" — warm neutral palette */
+  --bg-base: #1a1714;
+  --bg-surface: #242019;
+  --bg-elevated: #2e2921;
+  --bg-sidebar: #15120f;
+
+  --border-default: #3a342b;
+  --border-muted: #2a251f;
+
+  --text-primary: #ece7dd;
+  --text-secondary: #a89f8d;
+  --text-muted: #6e675a;
+
+  --accent-cream: #d6c9a8;
+  --accent-bronze: #b08d57;
+  --accent-success: #6fbf73;
+  --accent-warning: #d9a441;
+  --accent-critical: #d95d51;
+  --accent-info: #6a9fb5;
+  --accent-purple: #a488c4;
+  --accent-cyan: #5ab8bd;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+
+  --density-card-pad: 12px;
+  --density-gap: 10px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-fira-sans), system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+pre,
+code,
+.mono {
+  font-family: var(--font-fira-code), ui-monospace, monospace;
+}
+
+/* Numeric/data: mono + tabular figures */
+.data,
+.num {
+  font-family: var(--font-fira-code), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.animate-pulse {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-bronze);
+  outline-offset: 2px;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-sidebar);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-default);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
