@@ -1,13 +1,36 @@
 "use client";
 
 import { useState } from "react";
-import { useThemeColors, fontSize, fontWeight, spacing, borderRadius, transition } from "@/lib/tokens";
+import { useThemeColors, useThemeKey, themes, themeOrder, setTheme, fontSize, fontWeight, spacing, borderRadius, transition } from "@/lib/tokens";
 import { Panel } from "@/components/ui/primitives/Panel";
-import { Badge } from "@/components/ui/primitives/Badge";
+import { Check } from "lucide-react";
+
+const THEME_DESC: Record<string, string> = {
+  bengal: "Warm-neutral dark theme — ivory, taupe, cream, bronze",
+  "sakura-night": "Dark plum-charcoal theme — tender rose & sakura pink accents",
+  "sakura-blossom": "Light pastel theme — papaya whip, baby pink, deep plum text",
+};
 
 export default function SettingsPage() {
   const colors = useThemeColors();
-  const [autoRefresh, setAutoRefresh] = useState(true);
+  const active = useThemeKey();
+  const [saving, setSaving] = useState<string | null>(null);
+
+  const pick = async (key: (typeof themeOrder)[number]) => {
+    if (key === active) return;
+    setSaving(key);
+    setTheme(key);
+    try {
+      await fetch("/api/theme", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ theme: key }),
+      });
+    } catch {
+      /* theme already applied locally; server sync failed silently */
+    }
+    setSaving(null);
+  };
 
   return (
     <div
@@ -21,65 +44,80 @@ export default function SettingsPage() {
         alignItems: "start",
       }}
     >
-      <Panel title="Data Collection">
-        <label className="flex items-center justify-between cursor-pointer">
-          <span style={{ color: colors.text.primary, fontSize: fontSize.sm }}>Auto-refresh</span>
-          <button
-            onClick={() => setAutoRefresh(!autoRefresh)}
-            style={{
-              width: 40,
-              height: 22,
-              background: autoRefresh ? colors.accent.success : colors.border.muted,
-              borderRadius: borderRadius.full,
-              position: "relative",
-              transition: `background-color ${transition.fast}`,
-              outline: "none",
-              border: "none",
-              cursor: "pointer",
-            }}
-            role="switch"
-            aria-checked={autoRefresh}
-          >
-            <span
-              style={{
-                width: 16,
-                height: 16,
-                background: colors.text.primary,
-                borderRadius: "50%",
-                position: "absolute",
-                top: 3,
-                left: autoRefresh ? "calc(100% - 19px)" : 3,
-                transition: `left ${transition.fast}`,
-              }}
-            />
-          </button>
-        </label>
-        <p style={{ fontSize: fontSize.xs, color: colors.text.secondary, marginTop: spacing.sm }}>
-          Automatically refresh data every 5 seconds when enabled
-        </p>
-      </Panel>
-
       <Panel title="Appearance">
-        <div
-          style={{
-            padding: spacing.md,
-            borderRadius: borderRadius.md,
-            border: `1px solid ${colors.accent.primary}`,
-            background: colors.bg.elevated,
-          }}
-        >
-          <div className="flex items-center justify-between">
-            <h3 style={{ fontWeight: fontWeight.semibold, fontSize: fontSize.sm, color: colors.text.primary }}>
-              Snow Bengal Dark
-            </h3>
-            <Badge variant="success">Active</Badge>
-          </div>
-          <p style={{ fontSize: fontSize.xs, color: colors.text.secondary, marginTop: spacing.xs }}>
-            Warm-neutral dark theme — ivory, taupe, cream, bronze
-          </p>
+        <div style={{ display: "flex", flexDirection: "column", gap: spacing.sm }}>
+          {themeOrder.map((key) => {
+            const th = themes[key];
+            const isActive = key === active;
+            return (
+              <button
+                key={key}
+                onClick={() => pick(key)}
+                disabled={saving !== null}
+                role="radio"
+                aria-checked={isActive}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: spacing.sm,
+                  padding: spacing.sm,
+                  borderRadius: borderRadius.md,
+                  border: `1px solid ${isActive ? colors.accent.primary : colors.border.default}`,
+                  background: isActive ? colors.bg.elevated : "transparent",
+                  cursor: saving !== null ? "wait" : "pointer",
+                  textAlign: "left",
+                  transition: `border-color ${transition.fast}`,
+                }}
+              >
+                {/* swatch */}
+                <span
+                  style={{
+                    display: "inline-flex",
+                    gap: 3,
+                    flexShrink: 0,
+                    padding: 4,
+                    borderRadius: borderRadius.sm,
+                    background: th.palette.bg.base,
+                    border: `1px solid ${colors.border.muted}`,
+                  }}
+                >
+                  {[th.palette.bg.surface, th.palette.accent.primary, th.palette.accent.secondary].map(
+                    (c) => (
+                      <span
+                        key={c}
+                        style={{
+                          width: 10,
+                          height: 10,
+                          borderRadius: "50%",
+                          backgroundColor: c,
+                          display: "inline-block",
+                        }}
+                      />
+                    )
+                  )}
+                </span>
+                <span style={{ flex: 1 }}>
+                  <span
+                    style={{
+                      display: "block",
+                      fontWeight: fontWeight.semibold,
+                      fontSize: fontSize.sm,
+                      color: colors.text.primary,
+                    }}
+                  >
+                    {th.label}
+                  </span>
+                  <span style={{ display: "block", fontSize: fontSize.xs, color: colors.text.secondary }}>
+                    {THEME_DESC[key]}
+                  </span>
+                </span>
+                {isActive && <Check size={15} color={colors.accent.success} />}
+              </button>
+            );
+          })}
         </div>
         <p style={{ fontSize: fontSize.xs, color: colors.text.muted, marginTop: spacing.sm }}>
-          Dark mode is fixed. Light mode is not planned.
+          Theme is saved globally — every visitor sees the same choice.
         </p>
       </Panel>
 
