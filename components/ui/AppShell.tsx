@@ -7,6 +7,7 @@ import { Sidebar } from "./primitives/Sidebar";
 import { NotificationBell } from "./NotificationBell";
 import { ThemeSwitcher } from "./ThemeSwitcher";
 import { Badge, BadgeVariant } from "./primitives/Badge";
+import { PetalLayer } from "./PetalLayer";
 
 const SIDEBAR_KEY = "pcm.sidebar.collapsed";
 const POLL_MS = 5000;
@@ -94,6 +95,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div style={{ display: "flex", minHeight: "100vh", backgroundColor: colors.bg.base }}>
+      {mounted && <PetalLayer />}
       {mounted && <Sidebar collapsed={collapsed} onToggle={toggleSidebar} />}
 
       <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }}>
