@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MONITORED_SERVICES, ServiceStatus, SERVICE_LINKS } from "@/lib/shared/constants";
 import { ServiceList, ServiceRow } from "@/components/ui/ServiceList";
 import { LogsPanel } from "@/components/ui/LogsPanel";
-import { UpdatePanel } from "@/components/ui/UpdatePanel";
+import { ToastContainer, useToast } from "@/components/ui/Toast";
 import { Panel } from "@/components/ui/primitives/Panel";
 import { Badge } from "@/components/ui/primitives/Badge";
 import { colors, spacing } from "@/lib/tokens";
@@ -15,6 +15,35 @@ export default function ServicesPage() {
   );
   const [logsOpen, setLogsOpen] = useState(false);
   const [logService, setLogService] = useState<string | undefined>(undefined);
+  const { toasts, addToast } = useToast();
+  const updateRunningRef = useRef(false);
+
+  const handleUpdate = async (target: "hermes" | "9router") => {
+    if (updateRunningRef.current) {
+      addToast("Update sedang berjalan", "info");
+      return;
+    }
+    updateRunningRef.current = true;
+    addToast(`Memulai update ${target}...`, "info");
+    try {
+      const res = await fetch("/api/update", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ target }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json?.ok) {
+        addToast(`Update ${target} selesai`, "success");
+        refreshStatus();
+      } else {
+        addToast(`Update ${target} gagal`, "error");
+      }
+    } catch {
+      addToast(`Update ${target} gagal`, "error");
+    } finally {
+      updateRunningRef.current = false;
+    }
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -92,10 +121,11 @@ export default function ServicesPage() {
             setLogService(name);
             setLogsOpen(true);
           }}
+          onUpdate={handleUpdate}
         />
       </Panel>
-      <UpdatePanel onUpdated={refreshStatus} />
       <LogsPanel open={logsOpen} onClose={() => setLogsOpen(false)} serviceName={logService} />
+      <ToastContainer toasts={toasts} />
     </div>
   );
 }

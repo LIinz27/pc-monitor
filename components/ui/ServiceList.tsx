@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
+  ArrowUpCircle,
   Play,
   Square,
   RotateCw,
@@ -107,16 +108,20 @@ function MenuSeparator() {
   );
 }
 
+const HERMES_SERVICES = ["hermes-gateway", "hermes-dashboard"];
+
 function KebabMenu({
   service: s,
   busy,
   onRun,
   onLogs,
+  onUpdate,
 }: {
   service: ServiceRow;
   busy: boolean;
   onRun: (name: string, action: "start" | "stop" | "restart") => void;
   onLogs?: (name: string) => void;
+  onUpdate?: (target: "hermes" | "9router") => void;
 }) {
   const [open, setOpen] = useState(false);
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
@@ -199,16 +204,36 @@ function KebabMenu({
               onRun(s.name, "restart");
             }}
           />
-          {onLogs && (
-            <MenuItem
-              label="Logs"
-              icon={FileText}
-              onClick={() => {
-                close();
-                onLogs(s.name);
-              }}
-            />
-          )}
+        {onLogs && (
+          <MenuItem
+            label="Logs"
+            icon={FileText}
+            onClick={() => {
+              close();
+              onLogs(s.name);
+            }}
+          />
+        )}
+        {onUpdate && HERMES_SERVICES.includes(s.name) && (
+          <MenuItem
+            label="Update Hermes"
+            icon={ArrowUpCircle}
+            onClick={() => {
+              close();
+              onUpdate("hermes");
+            }}
+          />
+        )}
+        {onUpdate && s.name === "9router" && (
+          <MenuItem
+            label="Update 9router"
+            icon={ArrowUpCircle}
+            onClick={() => {
+              close();
+              onUpdate("9router");
+            }}
+          />
+        )}
           <MenuSeparator />
           {SSH_TARGETS.map((t, idx) => (
             <MenuItem
@@ -261,11 +286,13 @@ export function ServiceList({
   services,
   onAction,
   onLogs,
+  onUpdate,
   compact = false,
 }: {
   services: ServiceRow[];
   onAction?: (name: string, action: "start" | "stop" | "restart") => Promise<void>;
   onLogs?: (name: string) => void;
+  onUpdate?: (target: "hermes" | "9router") => void;
   compact?: boolean;
 }) {
   const [busy, setBusy] = useState<string | null>(null);
@@ -366,7 +393,7 @@ export function ServiceList({
               {s.lastAction ?? "—"}
             </span>
             <span style={{ justifySelf: "end" }}>
-              <KebabMenu service={s} busy={busyAny} onRun={run} onLogs={onLogs} />
+              <KebabMenu service={s} busy={busyAny} onRun={run} onLogs={onLogs} onUpdate={onUpdate} />
             </span>
           </div>
         );
