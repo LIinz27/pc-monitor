@@ -24,7 +24,9 @@ export function Panel({ children, title, actions, ariaLabel, style, padded = tru
         backgroundColor: colors.bg.surface,
         border: `1px solid ${colors.border.default}`,
         borderRadius: borderRadius.sm,
-        overflow: "hidden",
+        // ponytail: visible overflow so dropdown menus (kebab/SSH) can escape the panel;
+        // border-radius clipping is traded away — restore "hidden" if a panel ever visual-bleeds.
+        overflow: "visible",
         ...style,
       }}
     >

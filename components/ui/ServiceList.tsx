@@ -234,31 +234,35 @@ function KebabMenu({
             }}
           />
         )}
-          <MenuSeparator />
-          {SSH_TARGETS.map((t, idx) => (
-            <MenuItem
-              key={t.label}
-              label={t.label}
-              icon={Copy}
-              onClick={() => copy(t.command, idx)}
-              trailing={
-                copiedIdx === idx ? (
-                  <span
-                    style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: 4,
-                      color: colors.accent.success,
-                      fontSize: fontSize.label,
-                    }}
-                  >
-                    <Check size={12} />
-                    Copied ✓
-                  </span>
-                ) : undefined
-              }
-            />
-          ))}
+        {s.name === "ssh" && (
+          <>
+            <MenuSeparator />
+            {SSH_TARGETS.map((t, idx) => (
+              <MenuItem
+                key={t.label}
+                label={t.label}
+                icon={Copy}
+                onClick={() => copy(t.command, idx)}
+                trailing={
+                  copiedIdx === idx ? (
+                    <span
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 4,
+                        color: colors.accent.success,
+                        fontSize: fontSize.label,
+                      }}
+                    >
+                      <Check size={12} />
+                      Copied ✓
+                    </span>
+                  ) : undefined
+                }
+              />
+            ))}
+          </>
+        )}
           {s.link && (
             <>
               <MenuSeparator />
