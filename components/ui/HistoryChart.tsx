@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { Panel } from "@/components/ui/primitives/Panel";
 import {
-  colors,
+  useThemeColors,
   borderRadius,
   fontSize,
   fontWeight,
@@ -29,6 +29,7 @@ export function HistoryChart({
   serviceResources: Record<string, ServiceResource> | null | undefined;
   serviceStatuses?: Record<string, string> | null;
 }) {
+  const colors = useThemeColors();
   const names = Object.keys(serviceResources ?? {});
   const hasData = names.some(
     (n) =>
@@ -145,7 +146,7 @@ export function HistoryChart({
                     style={{
                       height: "100%",
                       width: `${cpuPct}%`,
-                      background: colors.accent.bronze,
+                      background: colors.accent.secondary,
                       transition: "width 0.4s ease",
                     }}
                   />

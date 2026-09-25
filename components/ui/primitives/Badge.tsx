@@ -1,7 +1,7 @@
 "use client";
 
 import { ReactNode } from "react";
-import { colors, borderRadius, fontSize, fontWeight } from "@/lib/tokens";
+import { useThemeColors, borderRadius, fontSize, fontWeight } from "@/lib/tokens";
 
 export type BadgeVariant =
   | "success"
@@ -17,7 +17,7 @@ interface BadgeProps {
   children: ReactNode;
 }
 
-const variantStyles: Record<BadgeVariant, { text: string; border: string }> = {
+const makeVariantStyles = (colors: ReturnType<typeof useThemeColors>): Record<BadgeVariant, { text: string; border: string }> => ({
   success: { text: colors.accent.success, border: colors.accent.success },
   warning: { text: colors.accent.warning, border: colors.accent.warning },
   critical: { text: colors.accent.critical, border: colors.accent.critical },
@@ -25,10 +25,11 @@ const variantStyles: Record<BadgeVariant, { text: string; border: string }> = {
   purple: { text: colors.accent.purple, border: colors.accent.purple },
   cyan: { text: colors.accent.cyan, border: colors.accent.cyan },
   neutral: { text: colors.text.secondary, border: colors.border.default },
-};
+});
 
 export function Badge({ variant = "neutral", children }: BadgeProps) {
-  const v = variantStyles[variant];
+  const colors = useThemeColors();
+  const v = makeVariantStyles(colors)[variant];
 
   return (
     <span

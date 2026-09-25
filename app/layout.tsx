@@ -20,9 +20,18 @@ export const metadata: Metadata = {
   description: "Windows PC & WSL2 System Monitoring Dashboard",
 };
 
+const themeInitScript = `(function(){try{var k=localStorage.getItem("pcm.theme");if(k==="sakura-night"||k==="sakura-blossom"){document.documentElement.setAttribute("data-theme",k)}else{document.documentElement.setAttribute("data-theme","bengal")}}catch(e){document.documentElement.setAttribute("data-theme","bengal")}})();`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${firaCode.variable} ${firaSans.variable}`}>
+    <html
+      lang="en"
+      className={`${firaCode.variable} ${firaSans.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body
         style={{ background: "var(--bg-base)", color: "var(--text-primary)" }}
         className="min-h-screen font-[--font-fira-sans]"

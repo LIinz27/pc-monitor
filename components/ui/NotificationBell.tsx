@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Bell, Check } from "lucide-react";
-import { borderRadius, colors, fontSize, fontWeight, spacing } from "@/lib/tokens";
+import { borderRadius, useThemeColors, fontSize, fontWeight, spacing } from "@/lib/tokens";
 
 const POLL_MS = 60_000;
 const SEEN_KEY = "pcm.notif.seen";
@@ -26,6 +26,7 @@ function loadSeen(): Record<string, string> {
 }
 
 export function NotificationBell() {
+  const colors = useThemeColors();
   const [open, setOpen] = useState(false);
   const [updates, setUpdates] = useState<Record<string, TargetInfo>>({});
   const [versions, setVersions] = useState<Record<string, string | null>>({});

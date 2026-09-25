@@ -44,3 +44,6 @@ next-env.d.ts
 /.hermes/
 .opencode-task-*.txt
 graphify-out/
+
+# runtime theme state
+/data/

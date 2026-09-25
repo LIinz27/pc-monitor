@@ -3,9 +3,10 @@
 import { Check, X } from "lucide-react";
 import { PORT_LABELS } from "@/lib/shared/constants";
 import { Panel } from "@/components/ui/primitives/Panel";
-import { colors, fontSize, fontWeight, layout, spacing } from "@/lib/tokens";
+import { useThemeColors, fontSize, fontWeight, layout, spacing } from "@/lib/tokens";
 
 export function PortsCard({ ports }: { ports: Record<number, boolean> }) {
+  const colors = useThemeColors();
   return (
     <Panel title="Listening Ports" padded={false} style={{ height: "100%" }}>
       <div style={{ display: "flex", flexDirection: "column" }}>

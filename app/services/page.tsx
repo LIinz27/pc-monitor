@@ -7,9 +7,10 @@ import { LogsPanel } from "@/components/ui/LogsPanel";
 import { ToastContainer, useToast } from "@/components/ui/Toast";
 import { Panel } from "@/components/ui/primitives/Panel";
 import { Badge } from "@/components/ui/primitives/Badge";
-import { colors, spacing } from "@/lib/tokens";
+import { useThemeColors, spacing } from "@/lib/tokens";
 
 export default function ServicesPage() {
+  const colors = useThemeColors();
   const [services, setServices] = useState<ServiceRow[]>(
     MONITORED_SERVICES.map((name) => ({ name, status: "unknown" as ServiceStatus, lastAction: null, link: SERVICE_LINKS[name] ?? null }))
   );

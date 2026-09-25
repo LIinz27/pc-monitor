@@ -14,7 +14,7 @@ import {
   LucideIcon,
   MoreVertical,
 } from "lucide-react";
-import { borderRadius, colors, fontSize, fontWeight, layout, spacing } from "@/lib/tokens";
+import { borderRadius, useThemeColors, fontSize, fontWeight, layout, spacing } from "@/lib/tokens";
 import { Button } from "@/components/ui/primitives/Button";
 
 export interface ServiceRow {
@@ -25,11 +25,11 @@ export interface ServiceRow {
   link?: string | null;
 }
 
-const statusColor = {
+const statusColor = (colors: ReturnType<typeof useThemeColors>) => ({
   active: colors.accent.success,
   inactive: colors.accent.critical,
   unknown: colors.text.muted,
-} as const;
+} as const);
 
 const SSH_TARGETS = [
   {
@@ -72,6 +72,7 @@ function MenuItem({
   danger?: boolean;
   trailing?: React.ReactNode;
 }) {
+  const colors = useThemeColors();
   return (
     <Button
       variant="ghost"
@@ -100,6 +101,7 @@ function MenuItem({
 }
 
 function MenuSeparator() {
+  const colors = useThemeColors();
   return (
     <div
       role="separator"
@@ -123,6 +125,7 @@ function KebabMenu({
   onLogs?: (name: string) => void;
   onUpdate?: (target: "hermes" | "9router") => void;
 }) {
+  const colors = useThemeColors();
   const [open, setOpen] = useState(false);
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
   const wrapRef = useRef<HTMLSpanElement>(null);
@@ -299,6 +302,7 @@ export function ServiceList({
   onUpdate?: (target: "hermes" | "9router") => void;
   compact?: boolean;
 }) {
+  const colors = useThemeColors();
   const [busy, setBusy] = useState<string | null>(null);
 
   const run = async (name: string, action: "start" | "stop" | "restart") => {
@@ -359,7 +363,7 @@ export function ServiceList({
                 width: 8,
                 height: 8,
                 borderRadius: "50%",
-                backgroundColor: statusColor[s.status],
+                backgroundColor: statusColor(colors)[s.status],
                 justifySelf: "center",
               }}
             />
@@ -379,7 +383,7 @@ export function ServiceList({
                 style={{
                   marginLeft: spacing.sm,
                   fontSize: fontSize.label,
-                  color: statusColor[s.status],
+                  color: statusColor(colors)[s.status],
                   fontWeight: fontWeight.regular,
                 }}
               >

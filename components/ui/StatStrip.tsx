@@ -2,7 +2,7 @@
 
 import { ReactNode } from "react";
 import { AreaChart, Area, ResponsiveContainer } from "recharts";
-import { colors, fontSize, fontWeight, spacing } from "@/lib/tokens";
+import { useThemeColors, fontSize, fontWeight, spacing } from "@/lib/tokens";
 
 export interface StatStripItem {
   label: string;
@@ -13,19 +13,21 @@ export interface StatStripItem {
   icon?: ReactNode;
 }
 
-const toneColor: Record<NonNullable<StatStripItem["tone"]>, string> = {
+const makeToneColor = (colors: ReturnType<typeof useThemeColors>): Record<NonNullable<StatStripItem["tone"]>, string> => ({
   default: colors.text.primary,
   success: colors.accent.success,
   warning: colors.accent.warning,
   critical: colors.accent.critical,
   info: colors.accent.info,
-};
+});
 
 /**
  * Single thin row of compact stats: big mono tabular-nums value + tiny sparkline.
  * Grafana-style stat strip.
  */
 export function StatStrip({ items }: { items: StatStripItem[] }) {
+  const colors = useThemeColors();
+  const toneColor = makeToneColor(colors);
   return (
     <div
       role="list"

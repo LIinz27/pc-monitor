@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { colors, borderRadius, fontSize, fontWeight, spacing, transition, routes } from "@/lib/tokens";
+import { useThemeColors, borderRadius, fontSize, fontWeight, spacing, transition, routes } from "@/lib/tokens";
 import { Menu, BarChart2, Bell, Settings } from "lucide-react";
 
 const navItems = [
@@ -13,13 +13,14 @@ const navItems = [
 ];
 
 export function Navigation() {
+  const colors = useThemeColors();
   const pathname = usePathname();
 
   return (
     <nav
       role="navigation"
       style={{
-        backgroundColor: colors.bg.primary,
+        backgroundColor: colors.bg.base,
         borderBottom: `1px solid ${colors.border.default}`,
         padding: `${spacing.sm} ${spacing.md}`,
       }}
@@ -53,7 +54,7 @@ export function Navigation() {
                   display: "inline-flex",
                   alignItems: "center",
                   gap: spacing.xs,
-                  backgroundColor: isActive ? colors.bg.tertiary : colors.bg.secondary,
+                  backgroundColor: isActive ? colors.bg.elevated : colors.bg.surface,
                   color: isActive ? colors.accent.info : colors.text.secondary,
                   border: `1px solid ${isActive ? colors.accent.info : colors.border.default}`,
                   borderRadius: borderRadius.md,
@@ -64,10 +65,10 @@ export function Navigation() {
                   textDecoration: "none",
                 }}
                 onMouseEnter={(e) => {
-                  if (!isActive) e.currentTarget.style.backgroundColor = colors.bg.tertiary;
+                  if (!isActive) e.currentTarget.style.backgroundColor = colors.bg.elevated;
                 }}
                 onMouseLeave={(e) => {
-                  if (!isActive) e.currentTarget.style.backgroundColor = colors.bg.secondary;
+                  if (!isActive) e.currentTarget.style.backgroundColor = colors.bg.surface;
                 }}
               >
                 <Icon size={16} />

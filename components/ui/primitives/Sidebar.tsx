@@ -12,7 +12,7 @@ import {
   ChevronsRight,
   Cpu,
 } from "lucide-react";
-import { colors, fontSize, fontWeight, layout, routes } from "@/lib/tokens";
+import { useThemeColors, fontSize, fontWeight, layout, routes } from "@/lib/tokens";
 
 const navItems = [
   { label: "Dashboard", path: routes.home, icon: LayoutDashboard },
@@ -28,6 +28,7 @@ interface SidebarProps {
 }
 
 export function Sidebar({ collapsed, onToggle }: SidebarProps) {
+  const colors = useThemeColors();
   const pathname = usePathname();
   const width = collapsed ? layout.sidebarCollapsedWidth : layout.sidebarWidth;
 
@@ -58,7 +59,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
           borderBottom: `1px solid ${colors.border.muted}`,
         }}
       >
-        <Cpu size={18} color={colors.accent.bronze} style={{ flexShrink: 0 }} />
+        <Cpu size={18} color={colors.accent.secondary} style={{ flexShrink: 0 }} />
         {!collapsed && (
           <span
             style={{
@@ -94,10 +95,10 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
                 fontWeight: active ? fontWeight.semibold : fontWeight.regular,
                 textDecoration: "none",
                 whiteSpace: "nowrap",
-                color: active ? colors.accent.cream : colors.text.secondary,
+                color: active ? colors.accent.primary : colors.text.secondary,
                 backgroundColor: active ? colors.bg.elevated : "transparent",
                 borderLeft: active
-                  ? `2px solid ${colors.accent.bronze}`
+                  ? `2px solid ${colors.accent.secondary}`
                   : "2px solid transparent",
               }}
             >

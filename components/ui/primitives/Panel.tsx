@@ -1,7 +1,7 @@
 "use client";
 
 import { CSSProperties, ReactNode } from "react";
-import { colors, borderRadius, fontSize, fontWeight, spacing } from "@/lib/tokens";
+import { useThemeColors, borderRadius, fontSize, fontWeight, spacing } from "@/lib/tokens";
 
 interface PanelProps {
   children: ReactNode;
@@ -17,6 +17,7 @@ interface PanelProps {
  * and a bottom border; dense 12px body padding.
  */
 export function Panel({ children, title, actions, ariaLabel, style, padded = true }: PanelProps) {
+  const colors = useThemeColors();
   return (
     <section
       aria-label={ariaLabel ?? title}

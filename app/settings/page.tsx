@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { colors, fontSize, fontWeight, spacing, borderRadius, transition } from "@/lib/tokens";
+import { useThemeColors, fontSize, fontWeight, spacing, borderRadius, transition } from "@/lib/tokens";
 import { Panel } from "@/components/ui/primitives/Panel";
 import { Badge } from "@/components/ui/primitives/Badge";
 
 export default function SettingsPage() {
+  const colors = useThemeColors();
   const [autoRefresh, setAutoRefresh] = useState(true);
 
   return (
@@ -63,7 +64,7 @@ export default function SettingsPage() {
           style={{
             padding: spacing.md,
             borderRadius: borderRadius.md,
-            border: `1px solid ${colors.accent.cream}`,
+            border: `1px solid ${colors.accent.primary}`,
             background: colors.bg.elevated,
           }}
         >

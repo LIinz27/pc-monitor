@@ -1,7 +1,7 @@
 "use client";
 
 import { ButtonHTMLAttributes, ReactNode } from "react";
-import { colors, borderRadius, fontSize, fontWeight } from "@/lib/tokens";
+import { useThemeColors, borderRadius, fontSize, fontWeight } from "@/lib/tokens";
 
 export type ButtonVariant = "primary" | "secondary" | "danger" | "warning" | "ghost";
 export type ButtonSize = "sm" | "md" | "lg";
@@ -12,13 +12,13 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   children: ReactNode;
 }
 
-const variantStyles: Record<
+const makeVariantStyles = (colors: ReturnType<typeof useThemeColors>): Record<
   ButtonVariant,
   { bg: string; hoverBg: string; text: string; border?: string }
-> = {
+> => ({
   primary: {
-    bg: colors.accent.bronze,
-    hoverBg: colors.accent.cream,
+    bg: colors.accent.secondary,
+    hoverBg: colors.accent.primary,
     text: colors.bg.sidebar,
   },
   secondary: {
@@ -44,7 +44,7 @@ const variantStyles: Record<
     hoverBg: colors.bg.elevated,
     text: colors.text.secondary,
   },
-};
+});
 
 const sizeStyles: Record<ButtonSize, { padding: string; fontSize: string }> = {
   sm: { padding: "3px 8px", fontSize: fontSize.xs },
@@ -60,7 +60,8 @@ export function Button({
   style,
   ...rest
 }: ButtonProps) {
-  const v = variantStyles[variant];
+  const colors = useThemeColors();
+  const v = makeVariantStyles(colors)[variant];
   const s = sizeStyles[size];
 
   return (

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect } from "react";
-import { colors, borderRadius, fontSize, fontWeight, spacing } from "@/lib/tokens";
+import { useThemeColors, borderRadius, fontSize, fontWeight, spacing } from "@/lib/tokens";
 
 interface Toast {
   id: string;
@@ -24,6 +24,7 @@ export function useToast() {
 }
 
 export function ToastContainer({ toasts }: { toasts: Toast[] }) {
+  const colors = useThemeColors();
   return (
     <div style={{ position: "fixed", top: spacing.md, right: spacing.md, zIndex: 50, display: "flex", flexDirection: "column", gap: spacing.xs, pointerEvents: "none" }}>
       {toasts.map((t) => (

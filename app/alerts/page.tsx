@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { colors, fontSize, fontWeight, layout, spacing, borderRadius, transition } from "@/lib/tokens";
+import { useThemeColors, fontSize, fontWeight, layout, spacing, borderRadius, transition } from "@/lib/tokens";
 import { Panel } from "@/components/ui/primitives/Panel";
 import { Badge, BadgeVariant } from "@/components/ui/primitives/Badge";
 
@@ -23,6 +23,7 @@ const defaultRules: AlertRule[] = [
 ];
 
 export default function AlertsPage() {
+  const colors = useThemeColors();
   const [rules, setRules] = useState<AlertRule[]>(defaultRules);
 
   const toggleRule = (id: string) => {

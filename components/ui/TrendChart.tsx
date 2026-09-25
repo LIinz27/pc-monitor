@@ -11,7 +11,7 @@ import {
   Tooltip,
 } from "recharts";
 import { Panel } from "@/components/ui/primitives/Panel";
-import { colors, fontSize, spacing } from "@/lib/tokens";
+import { useThemeColors, fontSize, spacing } from "@/lib/tokens";
 
 export interface TrendSample {
   t: number;
@@ -38,6 +38,7 @@ function TrendTooltip({
   label?: number | string;
   payload?: TooltipEntry[];
 }) {
+  const colors = useThemeColors();
   if (!active || !payload || payload.length === 0) return null;
   const t = typeof label === "number" ? label : Number(label);
   const cpu = payload.find((p) => p.dataKey === "cpu")?.value;
@@ -64,6 +65,7 @@ function TrendTooltip({
 }
 
 function LegendDot({ color, text }: { color: string; text: string }) {
+  const colors = useThemeColors();
   return (
     <span
       style={{
@@ -89,6 +91,7 @@ function LegendDot({ color, text }: { color: string; text: string }) {
 }
 
 export function TrendChart({ samples }: { samples: TrendSample[] }) {
+  const colors = useThemeColors();
   const data = useMemo(
     () =>
       samples
@@ -107,7 +110,7 @@ export function TrendChart({ samples }: { samples: TrendSample[] }) {
       ariaLabel="Global CPU and memory trend"
       actions={
         <>
-          <LegendDot color={colors.accent.bronze} text="CPU" />
+          <LegendDot color={colors.accent.secondary} text="CPU" />
           <LegendDot color={colors.accent.info} text="Memory" />
         </>
       }
@@ -149,8 +152,8 @@ export function TrendChart({ samples }: { samples: TrendSample[] }) {
               <Area
                 type="monotone"
                 dataKey="cpu"
-                stroke={colors.accent.bronze}
-                fill={colors.accent.bronze}
+                stroke={colors.accent.secondary}
+                fill={colors.accent.secondary}
                 fillOpacity={0.12}
                 strokeWidth={1}
                 dot={false}

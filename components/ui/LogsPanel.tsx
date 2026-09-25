@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { X, Copy, Square, Play } from "lucide-react";
 import { Button } from "@/components/ui/primitives/Button";
-import { colors, borderRadius, fontSize, fontWeight, spacing, transition } from "@/lib/tokens";
+import { useThemeColors, borderRadius, fontSize, fontWeight, spacing, transition } from "@/lib/tokens";
 
 export function LogsPanel({
   open,
@@ -14,6 +14,7 @@ export function LogsPanel({
   onClose: () => void;
   serviceName?: string;
 }) {
+  const colors = useThemeColors();
   const [logs, setLogs] = useState<string>("");
   const [loading, setLoading] = useState(false);
   const [follow, setFollow] = useState(true);
@@ -81,7 +82,7 @@ export function LogsPanel({
         className="relative w-full max-w-3xl h-full flex flex-col"
         style={{
           marginLeft: "auto",
-          backgroundColor: colors.bg.secondary,
+          backgroundColor: colors.bg.surface,
           borderLeft: `1px solid ${colors.border.default}`,
           height: "100%",
           display: "flex",
@@ -126,7 +127,7 @@ export function LogsPanel({
           </div>
         </div>
         {/* Log content */}
-        <div ref={scrollRef} style={{ flex: 1, overflow: "auto", padding: spacing.md, backgroundColor: `${colors.bg.primary}` }}>
+        <div ref={scrollRef} style={{ flex: 1, overflow: "auto", padding: spacing.md, backgroundColor: `${colors.bg.base}` }}>
           {loading && <div style={{ color: colors.accent.warning, marginBottom: spacing.xs }}>Loading...</div>}
           <pre className="whitespace-pre-wrap break-all" style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace", fontSize: fontSize.xs, lineHeight: lineHeight.relaxed, color: colors.text.primary }}>
             {logs}

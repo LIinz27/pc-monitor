@@ -2,9 +2,10 @@
 
 import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { RefreshCw } from "lucide-react";
-import { colors, fontSize, fontWeight, layout, spacing } from "@/lib/tokens";
+import { useThemeColors, fontSize, fontWeight, layout, spacing } from "@/lib/tokens";
 import { Sidebar } from "./primitives/Sidebar";
 import { NotificationBell } from "./NotificationBell";
+import { ThemeSwitcher } from "./ThemeSwitcher";
 import { Badge, BadgeVariant } from "./primitives/Badge";
 
 const SIDEBAR_KEY = "pcm.sidebar.collapsed";
@@ -38,6 +39,7 @@ function fmtTime(d: Date): string {
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
+  const colors = useThemeColors();
   const [collapsed, setCollapsed] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [clock, setClock] = useState<Date | null>(null);
@@ -135,6 +137,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           >
             {clock ? fmtTime(clock) : "--:--:--"}
           </span>
+
+          <ThemeSwitcher />
 
           <NotificationBell />
 

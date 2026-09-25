@@ -3,9 +3,10 @@
 import { useState, useEffect } from "react";
 import { Power, RotateCcw, AlertTriangle, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/primitives/Button";
-import { colors, borderRadius, fontSize, fontWeight, spacing } from "@/lib/tokens";
+import { useThemeColors, borderRadius, fontSize, fontWeight, spacing } from "@/lib/tokens";
 
 export function PowerPanel({ onArmed }: { onArmed?: (armed: boolean) => void }) {
+  const colors = useThemeColors();
   const [armed, setArmed] = useState(false);
   const [countdown, setCountdown] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -59,7 +60,7 @@ export function PowerPanel({ onArmed }: { onArmed?: (armed: boolean) => void }) 
   return (
     <div
       style={{
-        backgroundColor: colors.bg.secondary,
+        backgroundColor: colors.bg.surface,
         border: `1px solid ${colors.border.default}`,
         borderRadius: borderRadius.lg,
         padding: spacing.md,

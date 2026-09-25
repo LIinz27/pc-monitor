@@ -6,7 +6,7 @@ import { SERVICE_WHITELIST } from "@/lib/shared/constants";
 import { Panel } from "@/components/ui/primitives/Panel";
 import { Badge, BadgeVariant } from "@/components/ui/primitives/Badge";
 import { Button } from "@/components/ui/primitives/Button";
-import { colors, fontSize, fontWeight, layout, spacing } from "@/lib/tokens";
+import { useThemeColors, fontSize, fontWeight, layout, spacing } from "@/lib/tokens";
 
 function levelOf(line: string): BadgeVariant | null {
   const l = line.toLowerCase();
@@ -17,6 +17,7 @@ function levelOf(line: string): BadgeVariant | null {
 }
 
 export default function LogsPage() {
+  const colors = useThemeColors();
   const [service, setService] = useState<string>(SERVICE_WHITELIST[0]);
   const [logs, setLogs] = useState<string>("");
   const [follow, setFollow] = useState(true);
@@ -81,7 +82,7 @@ export default function LogsPage() {
                   fontFamily: "var(--font-fira-code), monospace",
                   color: selected ? colors.text.primary : colors.text.secondary,
                   backgroundColor: selected ? colors.bg.elevated : "transparent",
-                  borderLeft: selected ? `2px solid ${colors.accent.cream}` : "2px solid transparent",
+                  borderLeft: selected ? `2px solid ${colors.accent.primary}` : "2px solid transparent",
                   borderTop: "none",
                   borderRight: "none",
                   borderBottom: "none",

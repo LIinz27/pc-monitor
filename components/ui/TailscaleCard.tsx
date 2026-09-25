@@ -4,9 +4,10 @@ import { Wifi, Copy } from "lucide-react";
 import { Panel } from "@/components/ui/primitives/Panel";
 import { Badge } from "@/components/ui/primitives/Badge";
 import { Button } from "@/components/ui/primitives/Button";
-import { colors, fontSize, fontWeight, spacing } from "@/lib/tokens";
+import { useThemeColors, fontSize, fontWeight, spacing } from "@/lib/tokens";
 
 export function TailscaleCard({ serve, status, ip }: { serve: string | null; status: string | null; ip: string | null }) {
+  const colors = useThemeColors();
   const handleCopy = async (text: string) => {
     try {
       await navigator.clipboard.writeText(text);

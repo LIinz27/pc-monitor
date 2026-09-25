@@ -1,31 +1,35 @@
 @import "tailwindcss";
 
+/* Theme palettes — mirrored by lib/tokens.ts themes registry.
+   Selected via [data-theme] on <html>; flash-free script in layout.tsx. */
+:root, :root[data-theme="bengal"] {
+  --bg-base: #1a1714; --bg-surface: #242019; --bg-elevated: #2e2921; --bg-sidebar: #15120f;
+  --border-default: #3a342b; --border-muted: #2a251f;
+  --text-primary: #ece7dd; --text-secondary: #a89f8d; --text-muted: #6e675a;
+  --accent-primary: #d6c9a8; --accent-secondary: #b08d57;
+  --accent-success: #6fbf73; --accent-warning: #d9a441; --accent-critical: #d95d51;
+  --accent-info: #6a9fb5; --accent-purple: #a488c4; --accent-cyan: #5ab8bd;
+}
+:root[data-theme="sakura-night"] {
+  --bg-base: #1d1517; --bg-surface: #261b1e; --bg-elevated: #302226; --bg-sidebar: #160f11;
+  --border-default: #3d2c31; --border-muted: #2b1f22;
+  --text-primary: #f2e6e9; --text-secondary: #b3a0a6; --text-muted: #7a6a70;
+  --accent-primary: #e58aa8; --accent-secondary: #c9a0c0;
+  --accent-success: #7fbc8a; --accent-warning: #d9a05b; --accent-critical: #d96a6a;
+  --accent-info: #7fa8c9; --accent-purple: #b18ccf; --accent-cyan: #6fb5bd;
+}
+:root[data-theme="sakura-blossom"] {
+  --bg-base: #f4e9ec; --bg-surface: #fbf4f6; --bg-elevated: #ffffff; --bg-sidebar: #efdee3;
+  --border-default: #e0ccd2; --border-muted: #ecdee2;
+  --text-primary: #3d2b30; --text-secondary: #7a6069; --text-muted: #a8949b;
+  --accent-primary: #d76a8e; --accent-secondary: #c98aa6;
+  --accent-success: #5f9f6e; --accent-warning: #c98a3b; --accent-critical: #c95656;
+  --accent-info: #5a8caf; --accent-purple: #9672b8; --accent-cyan: #4f9ba3;
+}
+
 :root {
-  /* "Snow Bengal Dark" — warm neutral palette */
-  --bg-base: #1a1714;
-  --bg-surface: #242019;
-  --bg-elevated: #2e2921;
-  --bg-sidebar: #15120f;
-
-  --border-default: #3a342b;
-  --border-muted: #2a251f;
-
-  --text-primary: #ece7dd;
-  --text-secondary: #a89f8d;
-  --text-muted: #6e675a;
-
-  --accent-cream: #d6c9a8;
-  --accent-bronze: #b08d57;
-  --accent-success: #6fbf73;
-  --accent-warning: #d9a441;
-  --accent-critical: #d95d51;
-  --accent-info: #6a9fb5;
-  --accent-purple: #a488c4;
-  --accent-cyan: #5ab8bd;
-
   --radius-sm: 4px;
   --radius-md: 6px;
-
   --density-card-pad: 12px;
   --density-gap: 10px;
 }
@@ -73,7 +77,7 @@ code,
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent-bronze);
+  outline: 2px solid var(--accent-secondary);
   outline-offset: 2px;
 }
 
