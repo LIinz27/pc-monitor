@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { MONITORED_SERVICES, ServiceStatus, SERVICE_LINKS } from "@/lib/shared/constants";
 import { ServiceList, ServiceRow } from "@/components/ui/ServiceList";
 import { LogsPanel } from "@/components/ui/LogsPanel";
+import { UpdatePanel } from "@/components/ui/UpdatePanel";
 import { Panel } from "@/components/ui/primitives/Panel";
 import { Badge } from "@/components/ui/primitives/Badge";
 import { colors, spacing } from "@/lib/tokens";
@@ -43,6 +44,25 @@ export default function ServicesPage() {
     };
   }, []);
 
+  const refreshStatus = async () => {
+    try {
+      const res = await fetch("/api/status");
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!data.services) return;
+      setServices((prev) =>
+        MONITORED_SERVICES.map((name) => ({
+          name,
+          status: (data.services[name] ?? "unknown") as ServiceStatus,
+          lastAction: prev.find((s) => s.name === name)?.lastAction ?? null,
+          link: SERVICE_LINKS[name] ?? null,
+        }))
+      );
+    } catch {
+      /* keep previous state */
+    }
+  };
+
   const handleAction = async (name: string, action: "start" | "stop" | "restart") => {
     await fetch("/api/service", {
       method: "POST",
@@ -74,6 +94,7 @@ export default function ServicesPage() {
           }}
         />
       </Panel>
+      <UpdatePanel onUpdated={refreshStatus} />
       <LogsPanel open={logsOpen} onClose={() => setLogsOpen(false)} serviceName={logService} />
     </div>
   );
