@@ -9,8 +9,9 @@ import {
   Copy,
   ExternalLink,
   FileText,
-  Link,
+  Loader2,
   LucideIcon,
+  MoreVertical,
 } from "lucide-react";
 import { borderRadius, colors, fontSize, fontWeight, layout, spacing } from "@/lib/tokens";
 import { Button } from "@/components/ui/primitives/Button";
@@ -29,34 +30,6 @@ const statusColor = {
   unknown: colors.text.muted,
 } as const;
 
-function IconBtn({
-  label,
-  icon: Icon,
-  onClick,
-  busy,
-  danger,
-}: {
-  label: string;
-  icon: LucideIcon;
-  onClick?: () => void;
-  busy?: boolean;
-  danger?: boolean;
-}) {
-  return (
-    <Button
-      variant="ghost"
-      size="sm"
-      aria-label={label}
-      title={label}
-      disabled={busy}
-      onClick={onClick}
-      style={{ color: danger ? colors.accent.critical : colors.text.secondary, padding: "0 4px", height: 22 }}
-    >
-      <Icon size={14} />
-    </Button>
-  );
-}
-
 const SSH_TARGETS = [
   {
     label: "Connect to WSL",
@@ -70,7 +43,81 @@ const SSH_TARGETS = [
   },
 ] as const;
 
-function SshDropdown({ serviceName }: { serviceName: string }) {
+/** Copy `command` to clipboard and mark `idx` as copied for 1.5s. */
+function makeCopyHandler(
+  setCopiedIdx: React.Dispatch<React.SetStateAction<number | null>>,
+) {
+  return async (command: string, idx: number) => {
+    try {
+      await navigator.clipboard.writeText(command);
+    } catch {
+      /* clipboard unavailable */
+    }
+    setCopiedIdx(idx);
+    setTimeout(() => setCopiedIdx((prev) => (prev === idx ? null : prev)), 1500);
+  };
+}
+
+function MenuItem({
+  label,
+  icon: Icon,
+  onClick,
+  danger,
+  trailing,
+}: {
+  label: string;
+  icon: LucideIcon;
+  onClick?: () => void;
+  danger?: boolean;
+  trailing?: React.ReactNode;
+}) {
+  return (
+    <Button
+      variant="ghost"
+      size="sm"
+      role="menuitem"
+      onClick={onClick}
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: spacing.sm,
+        width: "100%",
+        justifyContent: "flex-start",
+        padding: `${spacing.xs} ${spacing.sm}`,
+        height: "auto",
+        color: danger ? colors.accent.critical : colors.text.primary,
+        fontSize: fontSize.xs,
+        fontWeight: fontWeight.medium,
+        whiteSpace: "nowrap",
+      }}
+    >
+      <Icon size={14} />
+      <span style={{ flex: 1, textAlign: "left" }}>{label}</span>
+      {trailing}
+    </Button>
+  );
+}
+
+function MenuSeparator() {
+  return (
+    <div
+      role="separator"
+      style={{ height: 1, backgroundColor: colors.border.default, margin: `0 ${spacing.xs}` }}
+    />
+  );
+}
+
+function KebabMenu({
+  service: s,
+  busy,
+  onRun,
+  onLogs,
+}: {
+  service: ServiceRow;
+  busy: boolean;
+  onRun: (name: string, action: "start" | "stop" | "restart") => void;
+  onLogs?: (name: string) => void;
+}) {
   const [open, setOpen] = useState(false);
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
   const wrapRef = useRef<HTMLSpanElement>(null);
@@ -91,23 +138,22 @@ function SshDropdown({ serviceName }: { serviceName: string }) {
     };
   }, [open]);
 
-  const copy = async (command: string, idx: number) => {
-    try {
-      await navigator.clipboard.writeText(command);
-    } catch {
-      /* clipboard unavailable */
-    }
-    setCopiedIdx(idx);
-    setTimeout(() => setCopiedIdx((prev) => (prev === idx ? null : prev)), 1500);
-  };
+  const copy = makeCopyHandler(setCopiedIdx);
+  const close = () => setOpen(false);
 
   return (
     <span ref={wrapRef} style={{ position: "relative", display: "inline-flex" }}>
-      <IconBtn
-        label={`SSH options for ${serviceName}`}
-        icon={Link}
+      <Button
+        variant="ghost"
+        size="sm"
+        aria-label={`Actions for ${s.name}`}
+        title={`Actions for ${s.name}`}
+        disabled={busy}
         onClick={() => setOpen((v) => !v)}
-      />
+        style={{ color: colors.text.secondary, padding: "0 4px", height: 22 }}
+      >
+        {busy ? <Loader2 size={14} className="animate-spin" /> : <MoreVertical size={14} />}
+      </Button>
       {open && (
         <div
           role="menu"
@@ -117,7 +163,7 @@ function SshDropdown({ serviceName }: { serviceName: string }) {
             right: 0,
             marginTop: 4,
             zIndex: 1000,
-            minWidth: 260,
+            minWidth: 200,
             backgroundColor: colors.bg.surface,
             border: `1px solid ${colors.border.default}`,
             borderRadius: borderRadius.sm,
@@ -125,59 +171,82 @@ function SshDropdown({ serviceName }: { serviceName: string }) {
             boxShadow: "0 4px 12px rgba(0,0,0,0.4)",
             display: "flex",
             flexDirection: "column",
-            gap: spacing.xs,
+            gap: 2,
           }}
         >
-          {SSH_TARGETS.map((t, idx) => (
-            <div
-              key={t.label}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: spacing.sm,
-                padding: `${spacing.xs} ${spacing.sm}`,
-                borderRadius: borderRadius.sm,
-                backgroundColor: colors.bg.elevated,
+          <MenuItem
+            label="Start"
+            icon={Play}
+            onClick={() => {
+              close();
+              onRun(s.name, "start");
+            }}
+          />
+          <MenuItem
+            label="Stop"
+            icon={Square}
+            danger
+            onClick={() => {
+              close();
+              onRun(s.name, "stop");
+            }}
+          />
+          <MenuItem
+            label="Restart"
+            icon={RotateCw}
+            onClick={() => {
+              close();
+              onRun(s.name, "restart");
+            }}
+          />
+          {onLogs && (
+            <MenuItem
+              label="Logs"
+              icon={FileText}
+              onClick={() => {
+                close();
+                onLogs(s.name);
               }}
-            >
-              <div style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
-                <span style={{ fontSize: fontSize.xs, fontWeight: fontWeight.medium, color: colors.text.primary }}>
-                  {t.label}
-                </span>
-                <span
-                  style={{
-                    fontSize: fontSize.label,
-                    color: colors.text.muted,
-                    fontFamily: "var(--font-fira-code), ui-monospace, monospace",
-                  }}
-                >
-                  {t.hint}
-                </span>
-              </div>
-              <Button
-                variant="ghost"
-                size="sm"
-                aria-label={`Copy command: ${t.command}`}
-                title={copiedIdx === idx ? "Copied ✓" : `Copy: ${t.command}`}
-                onClick={() => copy(t.command, idx)}
-                style={{
-                  color: copiedIdx === idx ? colors.accent.success : colors.text.secondary,
-                  padding: "0 4px",
-                  height: 22,
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 4,
-                  whiteSpace: "nowrap",
-                }}
-              >
-                {copiedIdx === idx ? <Check size={14} /> : <Copy size={14} />}
-                {copiedIdx === idx && (
-                  <span style={{ fontSize: fontSize.label }}>Copied ✓</span>
-                )}
-              </Button>
-            </div>
+            />
+          )}
+          <MenuSeparator />
+          {SSH_TARGETS.map((t, idx) => (
+            <MenuItem
+              key={t.label}
+              label={t.label}
+              icon={Copy}
+              onClick={() => copy(t.command, idx)}
+              trailing={
+                copiedIdx === idx ? (
+                  <span
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 4,
+                      color: colors.accent.success,
+                      fontSize: fontSize.label,
+                    }}
+                  >
+                    <Check size={12} />
+                    Copied ✓
+                  </span>
+                ) : undefined
+              }
+            />
           ))}
+          {s.link && (
+            <>
+              <MenuSeparator />
+              <MenuItem
+                label={`Open ${s.name}`}
+                icon={ExternalLink}
+                onClick={() => {
+                  close();
+                  window.open(s.link as string, "_blank", "noopener,noreferrer");
+                }}
+              />
+            </>
+          )}
         </div>
       )}
     </span>
@@ -233,7 +302,7 @@ export function ServiceList({
         <span />
         <span>Service</span>
         <span style={{ textAlign: "right" }}>Last action</span>
-        <span style={{ width: 116, textAlign: "right" }}>Actions</span>
+        <span style={{ width: 32, textAlign: "right" }} aria-label="Actions" />
       </div>
       {services.map((s) => {
         const busyAny = busy?.startsWith(`${s.name}:`) ?? false;
@@ -296,19 +365,8 @@ export function ServiceList({
             >
               {s.lastAction ?? "—"}
             </span>
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 2, justifySelf: "end" }}>
-              <IconBtn label={`Start ${s.name}`} icon={Play} busy={busyAny} onClick={() => run(s.name, "start")} />
-              <IconBtn label={`Stop ${s.name}`} icon={Square} busy={busyAny} danger onClick={() => run(s.name, "stop")} />
-              <IconBtn label={`Restart ${s.name}`} icon={RotateCw} busy={busyAny} onClick={() => run(s.name, "restart")} />
-              {onLogs && <IconBtn label={`Logs ${s.name}`} icon={FileText} onClick={() => onLogs(s.name)} />}
-              <SshDropdown serviceName={s.name} />
-              {s.link && (
-                <IconBtn
-                  label={`Open ${s.name}`}
-                  icon={ExternalLink}
-                  onClick={() => window.open(s.link as string, "_blank", "noopener,noreferrer")}
-                />
-              )}
+            <span style={{ justifySelf: "end" }}>
+              <KebabMenu service={s} busy={busyAny} onRun={run} onLogs={onLogs} />
             </span>
           </div>
         );
