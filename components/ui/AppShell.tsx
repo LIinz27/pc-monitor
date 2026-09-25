@@ -4,6 +4,7 @@ import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { colors, fontSize, fontWeight, layout, spacing } from "@/lib/tokens";
 import { Sidebar } from "./primitives/Sidebar";
+import { NotificationBell } from "./NotificationBell";
 import { Badge, BadgeVariant } from "./primitives/Badge";
 
 const SIDEBAR_KEY = "pcm.sidebar.collapsed";
@@ -134,6 +135,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           >
             {clock ? fmtTime(clock) : "--:--:--"}
           </span>
+
+          <NotificationBell />
 
           <button
             onClick={() => setAutoRefresh((a) => !a)}
