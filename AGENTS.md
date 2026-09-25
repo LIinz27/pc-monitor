@@ -16,7 +16,10 @@ Adapted from ~/projects/AGENTS.md with project-specific context.
 ## Coding Workflow
 1. **Read first**: Always read relevant files before modifying them.
 2. **Small batches**: Make changes in small, incremental steps rather than large monolithic edits.
-3. **Verify**: Run `npm run build` after any substantial change.
+3. **Verify**: Run `npx tsc --noEmit` after any substantial change. NEVER run `npm run build` while
+   the dev server (`pc-monitor.service`, port 9203) is running — it overwrites `.next/` and corrupts
+   the dev server (errors `Cannot find module './331.js'`, UI breaks). If a full build is truly needed,
+   ask first, then `rm -rf .next && systemctl --user restart pc-monitor.service` right after.
 4. **Document**: Update README or inline comments when adding new patterns or behaviors.
 
 ## File Management
