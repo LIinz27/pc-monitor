@@ -10,7 +10,12 @@ const NPM_BIN = "/home/liinz/.nvm/versions/node/v24.20.0/bin/npm";
 interface UpdateCheck {
   updateAvailable: boolean;
   latest: string | null;
+  error?: string;
 }
+
+let cache: { data: object; at: number } | null = null;
+let inFlight: Promise<object> | null = null;
+const TTL_MS = 10 * 60 * 1000;
 
 /** Parse hermes update --check output for update availability + new version. */
 function parseHermesCheck(out: string | null): UpdateCheck {
@@ -24,19 +29,22 @@ function parseHermesCheck(out: string | null): UpdateCheck {
 }
 
 /** GET: current versions of updatable targets + update availability. */
-export async function GET() {
+async function runCheck(): Promise<object> {
   const [hermesRaw, routerRaw, hermesCheckRaw, routerLatestRaw] = await Promise.all([
     run(`${HERMES_BIN} --version 2>&1 | head -1`, 8000),
-    run(`${NPM_BIN} ls -g 9router --depth=0 2>/dev/null | grep 9router`, 15000),
-    run(`${HERMES_BIN} update --check 2>&1`, 30000),
-    run(`${NPM_BIN} view 9router version 2>/dev/null`, 20000),
+    run(`${NPM_BIN} ls -g 9router --depth=0 2>/dev/null | grep 9router`, 10000),
+    run(`${HERMES_BIN} update --check 2>&1`, 10000),
+    run(`${NPM_BIN} view 9router version 2>/dev/null`, 10000),
   ]);
   const hermesMatch = /v?(\d+\.\d+\.\d+)/.exec(hermesRaw ?? "");
   const routerMatch = /9router@(\d+\.\d+\.\d+)/.exec(routerRaw ?? "");
-  const hermesLatest = parseHermesCheck(hermesCheckRaw);
+  const hermesLatest: UpdateCheck =
+    hermesCheckRaw == null || hermesCheckRaw.trim() === ""
+      ? { updateAvailable: false, latest: null, error: "check-timeout" }
+      : parseHermesCheck(hermesCheckRaw);
   const routerLatestMatch = /(\d+\.\d+\.\d+)/.exec(routerLatestRaw ?? "");
   const routerLatest = routerLatestMatch?.[1] ?? null;
-  return NextResponse.json({
+  return {
     targets: UPDATE_TARGETS,
     versions: {
       hermes: hermesMatch?.[1] ?? null,
@@ -51,7 +59,26 @@ export async function GET() {
       },
     },
     timestamp: Date.now(),
-  });
+  };
+}
+
+export async function GET() {
+  const now = Date.now();
+  if (cache && now - cache.at < TTL_MS) {
+    return NextResponse.json(cache.data, { headers: { "Cache-Control": "no-store" } });
+  }
+  if (!inFlight) {
+    inFlight = runCheck()
+      .then((data) => {
+        cache = { data, at: Date.now() };
+        return data;
+      })
+      .finally(() => {
+        inFlight = null;
+      });
+  }
+  const data = await inFlight;
+  return NextResponse.json(data, { headers: { "Cache-Control": "no-store" } });
 }
 
 /** POST { target: "hermes" | "9router" } — run update + restart flow. */
