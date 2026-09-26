@@ -185,11 +185,15 @@ export default function Home() {
       {/* Top stat strip */}
       <StatStrip items={stats} />
 
-      {/* Fluid wrap grid — cards reflow at any viewport width, no fixed breakpoints */}
+      {/* Explicit 12-column CSS grid:
+          Row 1: Services (6) + Ports (3) + Tailscale (3)
+          Row 2: Trend (6) + Power (6)
+          Row 3: History (12)
+          Cards stretch to fill their cell; rows equalize height per row. */}
       <main
         style={{
-          display: "flex",
-          flexWrap: "wrap",
+          display: "grid",
+          gridTemplateColumns: "repeat(12, minmax(0, 1fr))",
           gap: spacing.md,
           alignItems: "stretch",
           width: "100%",
@@ -198,9 +202,9 @@ export default function Home() {
       >
         <section
           aria-label="Services"
-          style={{ flex: "1 1 420px", minWidth: 340, display: "flex" }}
+          style={{ gridColumn: "span 6", display: "flex", minWidth: 0 }}
         >
-          <Panel title="Services" padded={false} style={{ height: "auto", flex: 1 }}>
+          <Panel title="Services" padded={false} style={{ height: "100%", flex: 1 }}>
             <div style={{ padding: "4px 8px" }}>
               <ServiceList
                 compact
@@ -218,14 +222,14 @@ export default function Home() {
 
         <section
           aria-label="Network Ports"
-          style={{ flex: "1 1 300px", minWidth: 280, display: "flex" }}
+          style={{ gridColumn: "span 3", display: "flex", minWidth: 0 }}
         >
           <PortsCard ports={data?.ports ?? {}} />
         </section>
 
         <section
           aria-label="Tailscale Connection"
-          style={{ flex: "1 1 300px", minWidth: 280, display: "flex" }}
+          style={{ gridColumn: "span 3", display: "flex", minWidth: 0 }}
         >
           <TailscaleCard
             ip={data?.windowsIp ?? null}
@@ -236,21 +240,21 @@ export default function Home() {
 
         <section
           aria-label="Global Trend"
-          style={{ flex: "2 1 520px", minWidth: 400, display: "flex" }}
+          style={{ gridColumn: "span 6", display: "flex", minWidth: 0 }}
         >
           <TrendChart samples={historyData} />
         </section>
 
         <section
           aria-label="Power Management"
-          style={{ flex: "1 1 380px", minWidth: 320, display: "flex" }}
+          style={{ gridColumn: "span 6", display: "flex", minWidth: 0 }}
         >
           <PowerPanel onArmed={(v) => setArmed(v)} />
         </section>
 
         <section
           aria-label="History"
-          style={{ flex: "1 1 100%", minWidth: 0, display: "flex" }}
+          style={{ gridColumn: "span 12", display: "flex", minWidth: 0 }}
         >
           <HistoryChart serviceResources={data?.serviceResources} serviceStatuses={data?.services} />
         </section>
