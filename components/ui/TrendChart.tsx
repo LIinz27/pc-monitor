@@ -127,7 +127,7 @@ export function TrendChart({ samples }: { samples: TrendSample[] }) {
           Waiting for data…
         </div>
       ) : (
-        <div style={{ height: 200, width: "100%" }}>
+        <div style={{ height: "clamp(120px, 22vh, 200px)", width: "100%" }}>
           <ResponsiveContainer>
             <AreaChart data={data} margin={{ top: 4, right: 8, bottom: 0, left: -18 }}>
               <CartesianGrid stroke={colors.border.muted} strokeDasharray="3 3" vertical={false} />

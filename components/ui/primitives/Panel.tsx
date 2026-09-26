@@ -28,6 +28,7 @@ export function Panel({ children, title, actions, ariaLabel, style, padded = tru
         // ponytail: visible overflow so dropdown menus (kebab/SSH) can escape the panel;
         // border-radius clipping is traded away — restore "hidden" if a panel ever visual-bleeds.
         overflow: "visible",
+        minWidth: 0, // allow shrink inside flex parents — prevents horizontal overflow
         ...style,
       }}
     >
@@ -37,6 +38,8 @@ export function Panel({ children, title, actions, ariaLabel, style, padded = tru
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
+            flexWrap: "wrap",
+            gap: spacing.xs,
             padding: `6px ${spacing.md}`,
             borderBottom: `1px solid ${colors.border.muted}`,
           }}

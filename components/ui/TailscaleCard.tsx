@@ -45,7 +45,7 @@ export function TailscaleCard({ serve, status, ip }: { serve: string | null; sta
         {serve && (
           <div style={{ fontSize: fontSize.xs, color: colors.text.secondary, display: "flex", alignItems: "center", gap: spacing.xs }}>
             <span style={{ color: colors.text.muted }}>serve:</span>
-            <span style={{ fontFamily: "var(--font-fira-code), ui-monospace, monospace" }}>{serve}</span>
+            <span style={{ fontFamily: "var(--font-fira-code), ui-monospace, monospace", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0 }}>{serve}</span>
             <Button variant="ghost" size="sm" aria-label="Copy serve URL" title="Copy serve URL" onClick={() => handleCopy(serve)} style={{ height: 20, padding: "0 4px", color: colors.text.secondary }}>
               <Copy size={12} />
             </Button>

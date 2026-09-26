@@ -181,23 +181,26 @@ export default function Home() {
   ];
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: spacing.md, maxWidth: 1400, margin: "0 auto" }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: spacing.md }}>
       {/* Top stat strip */}
       <StatStrip items={stats} />
 
-      {/* Global trend */}
-      <TrendChart samples={historyData} />
-
-      {/* Dense 12-col grid */}
+      {/* Fluid wrap grid — cards reflow at any viewport width, no fixed breakpoints */}
       <main
         style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(12, 1fr)",
+          display: "flex",
+          flexWrap: "wrap",
           gap: spacing.md,
+          alignItems: "stretch",
+          width: "100%",
+          minWidth: 0,
         }}
       >
-        <section className="g6" aria-label="Services">
-          <Panel title="Services" padded={false} style={{ height: "100%" }}>
+        <section
+          aria-label="Services"
+          style={{ flex: "1 1 420px", minWidth: 340, display: "flex" }}
+        >
+          <Panel title="Services" padded={false} style={{ height: "auto", flex: 1 }}>
             <div style={{ padding: "4px 8px" }}>
               <ServiceList
                 compact
@@ -213,11 +216,17 @@ export default function Home() {
           </Panel>
         </section>
 
-        <section className="g3" aria-label="Network Ports">
+        <section
+          aria-label="Network Ports"
+          style={{ flex: "1 1 300px", minWidth: 280, display: "flex" }}
+        >
           <PortsCard ports={data?.ports ?? {}} />
         </section>
 
-        <section className="g3" aria-label="Tailscale Connection">
+        <section
+          aria-label="Tailscale Connection"
+          style={{ flex: "1 1 300px", minWidth: 280, display: "flex" }}
+        >
           <TailscaleCard
             ip={data?.windowsIp ?? null}
             serve={data?.tailscale.serve ?? null}
@@ -225,30 +234,30 @@ export default function Home() {
           />
         </section>
 
-        <section className="g12" aria-label="Power Management">
+        <section
+          aria-label="Global Trend"
+          style={{ flex: "2 1 520px", minWidth: 400, display: "flex" }}
+        >
+          <TrendChart samples={historyData} />
+        </section>
+
+        <section
+          aria-label="Power Management"
+          style={{ flex: "1 1 380px", minWidth: 320, display: "flex" }}
+        >
           <PowerPanel onArmed={(v) => setArmed(v)} />
         </section>
 
-        <section className="g12" aria-label="History">
+        <section
+          aria-label="History"
+          style={{ flex: "1 1 100%", minWidth: 0, display: "flex" }}
+        >
           <HistoryChart serviceResources={data?.serviceResources} serviceStatuses={data?.services} />
         </section>
       </main>
 
       <LogsPanel open={logsOpen} onClose={() => setLogsOpen(false)} serviceName={logService} />
       <ToastContainer toasts={toasts} />
-
-      <style>{`
-        .g3 { grid-column: span 12; }
-        .g6 { grid-column: span 12; }
-        .g12 { grid-column: span 12; }
-        @media (min-width: 768px) {
-          .g3 { grid-column: span 6; }
-          .g6 { grid-column: span 6; }
-        }
-        @media (min-width: 1200px) {
-          .g3 { grid-column: span 3; }
-        }
-      `}</style>
     </div>
   );
 }
