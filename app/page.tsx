@@ -202,7 +202,7 @@ export default function Home() {
       >
         <section
           aria-label="Services"
-          style={{ gridColumn: "span 6", display: "flex", minWidth: 0 }}
+          style={{ gridColumn: "span 6", display: "grid", minWidth: 0 }}
         >
           <Panel title="Services" padded={false} style={{ height: "100%", flex: 1 }}>
             <div style={{ padding: "4px 8px" }}>
@@ -222,14 +222,14 @@ export default function Home() {
 
         <section
           aria-label="Network Ports"
-          style={{ gridColumn: "span 3", display: "flex", minWidth: 0 }}
+          style={{ gridColumn: "span 3", display: "grid", minWidth: 0 }}
         >
           <PortsCard ports={data?.ports ?? {}} />
         </section>
 
         <section
           aria-label="Tailscale Connection"
-          style={{ gridColumn: "span 3", display: "flex", minWidth: 0 }}
+          style={{ gridColumn: "span 3", display: "grid", minWidth: 0 }}
         >
           <TailscaleCard
             ip={data?.windowsIp ?? null}
@@ -240,21 +240,21 @@ export default function Home() {
 
         <section
           aria-label="Global Trend"
-          style={{ gridColumn: "span 6", display: "flex", minWidth: 0 }}
+          style={{ gridColumn: "span 6", display: "grid", minWidth: 0 }}
         >
           <TrendChart samples={historyData} />
         </section>
 
         <section
           aria-label="Power Management"
-          style={{ gridColumn: "span 6", display: "flex", minWidth: 0 }}
+          style={{ gridColumn: "span 6", display: "grid", minWidth: 0 }}
         >
           <PowerPanel onArmed={(v) => setArmed(v)} />
         </section>
 
         <section
           aria-label="History"
-          style={{ gridColumn: "span 12", display: "flex", minWidth: 0 }}
+          style={{ gridColumn: "span 12", display: "grid", minWidth: 0 }}
         >
           <HistoryChart serviceResources={data?.serviceResources} serviceStatuses={data?.services} />
         </section>
