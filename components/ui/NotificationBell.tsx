@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Bell, Check } from "lucide-react";
+import { Bell, Check, RefreshCw } from "lucide-react";
 import { borderRadius, useThemeColors, fontSize, fontWeight, spacing } from "@/lib/tokens";
 
 const POLL_MS = 60_000;
@@ -33,9 +33,9 @@ export function NotificationBell() {
   const [unread, setUnread] = useState(0);
   const wrapRef = useRef<HTMLSpanElement>(null);
 
-  const poll = useCallback(async () => {
+  const poll = useCallback(async (refresh = false) => {
     try {
-      const res = await fetch("/api/update");
+      const res = await fetch(refresh ? "/api/update?refresh=1" : "/api/update");
       if (!res.ok) throw new Error("bad status");
       const data: UpdatePayload = await res.json();
       const ups = data.updates ?? {};
@@ -91,6 +91,17 @@ export function NotificationBell() {
   };
 
   const available = Object.entries(updates).filter(([, v]) => v?.updateAvailable);
+
+  const [refreshing, setRefreshing] = useState(false);
+
+  const refresh = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      await poll(true);
+    } finally {
+      setRefreshing(false);
+    }
+  }, [poll]);
 
   return (
     <span ref={wrapRef} style={{ position: "relative", display: "inline-flex" }}>
@@ -152,6 +163,9 @@ export function NotificationBell() {
         >
           <span
             style={{
+              display: "flex",
+              alignItems: "center",
+              gap: spacing.xs,
               fontSize: fontSize.label,
               fontWeight: fontWeight.semibold,
               textTransform: "uppercase",
@@ -161,7 +175,32 @@ export function NotificationBell() {
             }}
           >
             Updates
+            <button
+              type="button"
+              onClick={refresh}
+              disabled={refreshing}
+              title="Refresh update check"
+              aria-label="Refresh update check"
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                padding: 2,
+                background: "none",
+                border: "none",
+                cursor: refreshing ? "default" : "pointer",
+                color: "inherit",
+                opacity: refreshing ? 0.6 : 1,
+              }}
+            >
+              <RefreshCw
+                size={12}
+                style={refreshing ? { animation: "pcm-spin 1s linear infinite" } : undefined}
+              />
+            </button>
           </span>
+          {refreshing && (
+            <style>{"@keyframes pcm-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }"}</style>
+          )}
           {available.length === 0 ? (
             <span
               style={{

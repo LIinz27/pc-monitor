@@ -65,10 +65,17 @@ async function runCheck(): Promise<object> {
   };
 }
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const forceRefresh = req.nextUrl.searchParams.get("refresh") === "1";
   const now = Date.now();
-  if (cache && now - cache.at < TTL_MS) {
+  if (!forceRefresh && cache && now - cache.at < TTL_MS) {
     return NextResponse.json(cache.data, { headers: { "Cache-Control": "no-store" } });
+  }
+  if (forceRefresh) {
+    // Force a fresh check: skip cache + stale-while-revalidate.
+    const data = await runCheck();
+    cache = { data, at: Date.now() };
+    return NextResponse.json(data, { headers: { "Cache-Control": "no-store" } });
   }
   if (!inFlight) {
     inFlight = runCheck()
@@ -81,7 +88,7 @@ export async function GET() {
       });
   }
   // Stale-while-revalidate: serve expired cache immediately, refresh in background.
-  if (cache) {
+  if (cache && !forceRefresh) {
     return NextResponse.json(cache.data, {
       headers: { "Cache-Control": "no-store", "X-Stale": "true" },
     });
