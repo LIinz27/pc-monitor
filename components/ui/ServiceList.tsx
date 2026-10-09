@@ -33,9 +33,9 @@ const statusColor = (colors: ReturnType<typeof useThemeColors>) => ({
 
 const SSH_TARGETS = [
   {
-    label: "Connect to WSL",
-    hint: "ssh pc",
-    command: "ssh liinz@liinz-pc.tail5b605b.ts.net -p 2222",
+    label: "Connect to VM",
+    hint: "ssh vm",
+    command: "ssh liinz@100.99.85.79",
   },
   {
     label: "Connect to Windows",

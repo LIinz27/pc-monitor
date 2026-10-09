@@ -9,9 +9,9 @@ import type { ServiceName, ServiceStatus } from "@/lib/shared/constants";
 
 export { SERVICE_WHITELIST, MONITORED_SERVICES, PORT_LABELS };
 export type { ServiceName, ServiceStatus };
-export const TAILSCALE_EXE = "/mnt/c/Program Files/Tailscale/tailscale.exe";
-export const IPCONFIG_EXE = "/mnt/c/Windows/System32/ipconfig.exe";
-export const SHUTDOWN_EXE = "/mnt/c/Windows/System32/shutdown.exe";
+export const TAILSCALE_EXE = "tailscale";
+export const POWEROFF_CMD = "sudo -n systemctl poweroff";
+export const REBOOT_CMD = "sudo -n systemctl reboot";
 
 const execAsync = promisify(exec);
 
@@ -25,7 +25,7 @@ export async function run(cmd: string, timeout = 5000): Promise<string | null> {
   }
 }
 
-/** Get status of a systemd user service with system-level fallback. */
+/** Get status of a systemd user service with system-level and docker fallback. */
 export async function getServiceStatus(name: string): Promise<ServiceStatus> {
   const user = await run(`systemctl --user is-active ${name}.service`, 4000);
   if (user === "active" || user === "inactive" || user === "failed") {
@@ -36,6 +36,15 @@ export async function getServiceStatus(name: string): Promise<ServiceStatus> {
   const sys = await run(`systemctl is-active ${name}.service`, 4000);
   if (sys === "active" || sys === "inactive") {
     return sys;
+  }
+  // fallback to docker container health (e.g. obsidian-livesync / CouchDB)
+  const docker = await run(`docker inspect -f '{{.State.Health.Status}}' ${name}`, 4000);
+  if (docker === "healthy" || docker === "running") return "active";
+  if (docker === "unhealthy" || docker === "exited") return "inactive";
+  // vault-sync: oneshot service driven by vault-sync.timer — inactive between runs is NORMAL
+  if (name === "vault-sync") {
+    const timer = await run(`systemctl --user is-active vault-sync.timer`, 4000);
+    if (timer === "active") return "active";
   }
   return "unknown";
 }
@@ -49,7 +58,6 @@ export async function getListeningPorts(): Promise<Record<number, boolean>> {
   }
   if (!out) return ports;
   // Data lines look like: LISTEN 0 128 0.0.0.0:22 0.0.0.0:*
-  const portRegex = /:(\d+)\s/g;
   for (const line of out.split("\n").slice(1)) {
     const localPart = line.trim().split(/\s+/)[3] ?? "";
     const match = /^.*?:(\d+)$/.exec(localPart);
@@ -147,44 +155,18 @@ export async function getDiskInfo(): Promise<DiskInfo | null> {
   };
 }
 
-export async function getWslIp(): Promise<string | null> {
-  return run("hostname -I | awk '{print $1}'", 3000);
+export async function getTailscaleIp(): Promise<string | null> {
+  return run(`${TAILSCALE_EXE} ip -4 2>/dev/null`, 5000);
 }
 
 export async function getBootTime(): Promise<string | null> {
   return run("uptime -s", 3000);
 }
 
-export async function getTailscaleServe(): Promise<string | null> {
-  return run(`"${TAILSCALE_EXE}" serve status 2>&1`, 8000);
-}
-
 export async function getTailscaleStatus(): Promise<string | null> {
-  const out = await run(`"${TAILSCALE_EXE}" status --peers=false 2>&1`, 8000);
+  const out = await run(`${TAILSCALE_EXE} status --peers=false 2>&1`, 8000);
   if (!out) return null;
   return out.split("\n")[0] ?? null;
-}
-
-export async function getWindowsIp(): Promise<string | null> {
-  const out = await run(`"${IPCONFIG_EXE}"`, 8000);
-  if (!out) return null;
-  // Tailscale adapter typically shows "Tailscale" as the adapter name.
-  const lines = out.split("\n");
-  for (let i = 0; i < lines.length; i++) {
-    if (/Tailscale/i.test(lines[i] ?? "")) {
-      // search following lines for IPv4
-      for (let j = i + 1; j < Math.min(i + 8, lines.length); j++) {
-        const m = /IPv4 Address[^\d]*((?:\d+\.){3}\d+)/.exec(lines[j] ?? "");
-        if (m) return m[1] ?? null;
-        // stop searching if we hit another adapter section
-        if (/^\s*$/.test(lines[j] ?? "") && j > i + 1) break;
-      }
-    }
-  }
-  // Fallback: find any 100.x.x.x address (Tailscale CGNAT range)
-  const m = /((?:100\.){1}3\d{1,3}\.\d{1,3})/.exec(out);
-  if (m) return m[1] ?? null;
-  return null;
 }
 
 export interface ServiceResource {
@@ -194,6 +176,41 @@ export interface ServiceResource {
 
 // Previous CPUUsageNSec samples for delta-based CPU% (normalized to one core).
 const prevCpuSamples: Record<string, { nsec: number; at: number }> = {};
+
+/** Parse "12.3MiB" / "1.2GiB" docker memory strings into bytes. */
+function parseDockerMem(s: string): number | null {
+  const m = /^([\d.]+)\s*(B|KiB|MiB|GiB|kB|MB|GB)?/i.exec(s.trim());
+  if (!m) return null;
+  const v = Number(m[1]);
+  if (!Number.isFinite(v)) return null;
+  const unit = (m[2] ?? "B").toLowerCase();
+  const mult: Record<string, number> = {
+    b: 1,
+    kib: 1024,
+    mib: 1024 ** 2,
+    gib: 1024 ** 3,
+    kb: 1000,
+    mb: 1000 ** 2,
+    gb: 1000 ** 3,
+  };
+  return Math.round(v * (mult[unit] ?? 1));
+}
+
+/** CPU%/mem for a docker container via `docker stats --no-stream`. Nulls if not running. */
+async function getDockerResources(name: string): Promise<ServiceResource> {
+  const empty: ServiceResource = { cpuPercent: null, memBytes: null };
+  const out = await run(
+    `docker stats --no-stream --format '{{.CPUPerc}} {{.MemUsage}}' ${name}`,
+    6000
+  );
+  if (!out) return empty;
+  const cpuMatch = /([\d.]+)%/.exec(out);
+  const memMatch = /([\d.]+\s*[A-Za-z]+)\s*\//.exec(out);
+  return {
+    cpuPercent: cpuMatch ? Number(cpuMatch[1]) : null,
+    memBytes: memMatch ? parseDockerMem(memMatch[1]) : null,
+  };
+}
 
 /** Per-service CPU% and RSS memory via `systemctl --user show`. */
 export async function getServiceResources(): Promise<
@@ -205,14 +222,15 @@ export async function getServiceResources(): Promise<
         `systemctl --user show ${name}.service -p MainPID,MemoryCurrent,CPUUsageNSec,ActiveState`,
         4000
       );
-      const empty: ServiceResource = { cpuPercent: null, memBytes: null };
-      if (!out) return [name, empty];
+      // Docker fallback (e.g. obsidian-livesync): no systemd unit — use docker stats.
+      if (!out || !out.includes("ActiveState=active")) {
+        return [name, await getDockerResources(name)];
+      }
       const props: Record<string, string> = {};
       for (const line of out.split("\n")) {
         const eq = line.indexOf("=");
         if (eq > 0) props[line.slice(0, eq)] = line.slice(eq + 1).trim();
       }
-      if (props.ActiveState !== "active") return [name, empty];
 
       const memRaw = props.MemoryCurrent ?? "";
       const memNum = Number(memRaw);
@@ -243,11 +261,9 @@ export interface StatusResponse {
   serviceResources: Record<string, ServiceResource>;
   ports: Record<number, boolean>;
   tailscale: {
-    serve: string | null;
     status: string | null;
+    ip: string | null;
   };
-  windowsIp: string | null;
-  wslIp: string | null;
   bootTime: string | null;
   cpu: number | null;
   mem: MemInfo | null;
@@ -259,10 +275,8 @@ export async function collectStatus(): Promise<StatusResponse> {
   const [
     svcResults,
     ports,
-    serve,
     status,
-    windowsIp,
-    wslIp,
+    tailscaleIp,
     bootTime,
     cpu,
     mem,
@@ -271,10 +285,8 @@ export async function collectStatus(): Promise<StatusResponse> {
   ] = await Promise.all([
     Promise.all(MONITORED_SERVICES.map((s) => getServiceStatus(s))),
     getListeningPorts(),
-    getTailscaleServe(),
     getTailscaleStatus(),
-    getWindowsIp(),
-    getWslIp(),
+    getTailscaleIp(),
     getBootTime(),
     getCpuPercent(),
     getMemInfo(),
@@ -289,13 +301,11 @@ export async function collectStatus(): Promise<StatusResponse> {
     services,
     serviceResources,
     ports,
-    windowsIp,
-    wslIp,
     bootTime,
     cpu,
     mem,
     disk,
-    tailscale: { serve, status },
+    tailscale: { status, ip: tailscaleIp },
     timestamp: Date.now(),
   };
 }

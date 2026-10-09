@@ -13,6 +13,16 @@ export async function GET(req: NextRequest) {
   const lines = Math.min(Math.max(parseInt(linesParam, 10) || 100, 1), 500);
 
   const serviceName = name as ServiceName;
+
+  // Docker-managed services: read container logs instead of journald.
+  if (serviceName === "obsidian-livesync") {
+    const out = await run(`docker logs --tail ${lines} ${serviceName} 2>&1`, 10000);
+    return new NextResponse(out ?? "failed to read logs", {
+      status: 200,
+      headers: { "Content-Type": "text/plain; charset=utf-8" },
+    });
+  }
+
   // ssh is a SYSTEM service (not user-level); try --user first, fall back to system journal.
   const userLogs = await run(
     `journalctl --user -u ${serviceName}.service -n ${lines} --no-pager -o cat`,

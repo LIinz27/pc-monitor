@@ -19,9 +19,7 @@ type StatusData = {
   timestamp: number;
   services: Record<string, ServiceStatus>;
   ports: Record<number, boolean>;
-  tailscale: { serve: string | null; status: string | null };
-  windowsIp: string | null;
-  wslIp: string | null;
+  tailscale: { status: string | null; ip: string | null };
   bootTime: string | null;
   cpu: number | null;
   mem: { total: number; used: number; percent: number } | null;
@@ -53,11 +51,10 @@ export default function Home() {
     { t: number; cpu: number | null; mem: number | null }[]
   >([]);
   const [loading, setLoading] = useState(true);
-  const [autoRefresh, setAutoRefresh] = useState(true);
+  const [autoRefresh] = useState(true);
   const [logsOpen, setLogsOpen] = useState(false);
   const [logService, setLogService] = useState<string | undefined>(undefined);
-  const [armed, setArmed] = useState(false);
-  const [polling, setPolling] = useState(false);
+  const [, setPolling] = useState(false);
   const [toasts, setToasts] = useState<{ id: string; message: string; type: "success" | "error" | "info" }[]>([]);
 
   const addToast = (message: string, type: "success" | "error" | "info" = "info") => {
@@ -74,7 +71,7 @@ export default function Home() {
       if (!res.ok) throw new Error("Failed");
       const d = await res.json();
       setData(d);
-    } catch (err) {
+    } catch {
       // Ignore refresh failures
     } finally {
       setPolling(false);
@@ -232,8 +229,7 @@ export default function Home() {
           style={{ gridColumn: "span 3", display: "grid", minWidth: 0 }}
         >
           <TailscaleCard
-            ip={data?.windowsIp ?? null}
-            serve={data?.tailscale.serve ?? null}
+            ip={data?.tailscale.ip ?? null}
             status={data?.tailscale.status ?? null}
           />
         </section>
@@ -249,7 +245,7 @@ export default function Home() {
           aria-label="Power Management"
           style={{ gridColumn: "span 6", display: "grid", minWidth: 0 }}
         >
-          <PowerPanel onArmed={(v) => setArmed(v)} />
+          <PowerPanel />
         </section>
 
         <section

@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { X, Copy, Square, Play } from "lucide-react";
 import { Button } from "@/components/ui/primitives/Button";
-import { useThemeColors, borderRadius, fontSize, fontWeight, spacing, transition } from "@/lib/tokens";
+import { useThemeColors, fontSize, fontWeight, spacing } from "@/lib/tokens";
 
 export function LogsPanel({
   open,
@@ -24,14 +24,13 @@ export function LogsPanel({
 
   useEffect(() => {
     if (!open) return;
-    let cancelled = false;
     const loadLogs = async () => {
       setLoading(true);
       try {
         const res = await fetch(`/api/logs?service=${encodeURIComponent(serviceName || "ssh")}&lines=200`);
         const text = await res.text();
         setLogs(text);
-      } catch (err) {
+      } catch {
         setLogs("Failed to load logs");
       } finally {
         setLoading(false);
@@ -45,7 +44,6 @@ export function LogsPanel({
       }, 2000);
     }
     return () => {
-      cancelled = true;
       clearInterval(interval);
     };
   }, [open, follow, serviceName]);

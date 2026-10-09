@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useThemeColors, fontSize, fontWeight, layout, spacing, borderRadius, transition } from "@/lib/tokens";
+import { useThemeColors, fontSize, fontWeight, spacing, borderRadius, transition } from "@/lib/tokens";
 import { Panel } from "@/components/ui/primitives/Panel";
 import { Badge, BadgeVariant } from "@/components/ui/primitives/Badge";
 

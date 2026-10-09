@@ -1,6 +1,6 @@
 "use client";
 
-import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { ReactNode, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { RefreshCw } from "lucide-react";
 import { useThemeColors, fontSize, fontWeight, layout, spacing } from "@/lib/tokens";
 import { Sidebar } from "./primitives/Sidebar";
@@ -41,20 +41,25 @@ function fmtTime(d: Date): string {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const colors = useThemeColors();
-  const [collapsed, setCollapsed] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  // Render petal/sidebar only after hydration (client-only)
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
+  // Restore sidebar state from localStorage via lazy initializer.
+  // Safe: `collapsed` only affects Sidebar, which renders only when mounted.
+  const [collapsed, setCollapsed] = useState(
+    () => typeof window !== "undefined" && localStorage.getItem(SIDEBAR_KEY) === "1",
+  );
   const [clock, setClock] = useState<Date | null>(null);
   const [lastUpdate, setLastUpdate] = useState<Date | null>(null);
   const [overall, setOverall] = useState<Overall>("unknown");
   const [autoRefresh, setAutoRefresh] = useState(true);
   const autoRef = useRef(autoRefresh);
-  autoRef.current = autoRefresh;
-
-  // Restore sidebar state from localStorage
   useEffect(() => {
-    setCollapsed(localStorage.getItem(SIDEBAR_KEY) === "1");
-    setMounted(true);
-  }, []);
+    autoRef.current = autoRefresh;
+  }, [autoRefresh]);
 
   const toggleSidebar = useCallback(() => {
     setCollapsed((c) => {
@@ -65,9 +70,13 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   // Live clock
   useEffect(() => {
-    setClock(new Date());
-    const id = setInterval(() => setClock(new Date()), 1000);
-    return () => clearInterval(id);
+    const tick = () => setClock(new Date());
+    const start = setTimeout(tick, 0);
+    const id = setInterval(tick, 1000);
+    return () => {
+      clearTimeout(start);
+      clearInterval(id);
+    };
   }, []);
 
   // Status polling for the overall pill + last-update timestamp
@@ -84,11 +93,14 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    poll();
+    const start = setTimeout(() => poll(), 0);
     const id = setInterval(() => {
       if (autoRef.current) poll();
     }, POLL_MS);
-    return () => clearInterval(id);
+    return () => {
+      clearTimeout(start);
+      clearInterval(id);
+    };
   }, [poll]);
 
   const meta = overallMeta[overall];

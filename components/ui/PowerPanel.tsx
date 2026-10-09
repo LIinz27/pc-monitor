@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Power, RotateCcw, AlertTriangle, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/primitives/Button";
 import { useThemeColors, borderRadius, fontSize, fontWeight, spacing } from "@/lib/tokens";
@@ -11,12 +11,13 @@ export function PowerPanel({ onArmed }: { onArmed?: (armed: boolean) => void }) 
   const [countdown, setCountdown] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (onArmed) onArmed(armed);
-  }, [armed]);
+  const setArmedState = useCallback((value: boolean) => {
+    setArmed(value);
+    if (onArmed) onArmed(value);
+  }, [onArmed]);
 
   const handlePower = async (action: "shutdown" | "restart") => {
-    setArmed(true);
+    setArmedState(true);
     setError(null);
     try {
       const res = await fetch("/api/power", {
@@ -29,7 +30,7 @@ export function PowerPanel({ onArmed }: { onArmed?: (armed: boolean) => void }) 
       setCountdown(60);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Command failed");
-      setArmed(false);
+      setArmedState(false);
     }
   };
 
@@ -39,10 +40,10 @@ export function PowerPanel({ onArmed }: { onArmed?: (armed: boolean) => void }) 
       const data = await res.json();
       if (data.cancelled) {
         setCountdown(null);
-        setArmed(false);
+        setArmedState(false);
       } else {
         setCountdown(null);
-        setArmed(false);
+        setArmedState(false);
       }
     } catch {}
   };
@@ -50,12 +51,12 @@ export function PowerPanel({ onArmed }: { onArmed?: (armed: boolean) => void }) 
   useEffect(() => {
     if (countdown === null) return;
     if (countdown <= 0) {
-      setArmed(false);
-      return;
+      const t = setTimeout(() => setArmedState(false), 0);
+      return () => clearTimeout(t);
     }
     const id = setInterval(() => setCountdown((c) => (c ?? 0) - 1), 1000);
     return () => clearInterval(id);
-  }, [countdown]);
+  }, [countdown, setArmedState]);
 
   return (
     <div

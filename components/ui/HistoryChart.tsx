@@ -6,7 +6,6 @@ import {
   useThemeColors,
   borderRadius,
   fontSize,
-  fontWeight,
   spacing,
 } from "@/lib/tokens";
 

@@ -123,7 +123,7 @@ export default function SettingsPage() {
 
       <Panel title="About">
         <p style={{ fontSize: fontSize.xs, color: colors.text.secondary }}>
-          pc-monitor v1.0 • Windows PC &amp; WSL2 monitoring
+          pc-monitor v1.0 • Proxmox VM monitoring
         </p>
         <p style={{ fontSize: fontSize.xs, color: colors.text.secondary, marginTop: spacing.xs }}>
           Flat design philosophy • No decorative effects • Information only

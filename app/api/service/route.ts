@@ -25,7 +25,11 @@ export async function POST(req: NextRequest) {
   const serviceName = name as ServiceName;
   const act = action as Action;
 
-  const out = await run(`systemctl --user ${act} ${serviceName}.service`, 10000);
+  // Docker-managed services don't have systemd units — map actions to docker.
+  const DOCKER_SERVICES = new Set<ServiceName>(["obsidian-livesync"]);
+  const out = DOCKER_SERVICES.has(serviceName)
+    ? await run(`docker ${act} ${serviceName}`, 10000)
+    : await run(`systemctl --user ${act} ${serviceName}.service`, 10000);
   // Give systemd a moment to settle, then read back status.
   await new Promise((r) => setTimeout(r, 500));
   const status = await getServiceStatus(serviceName);

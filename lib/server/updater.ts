@@ -17,8 +17,8 @@ export interface UpdateResult {
   steps: UpdateStep[];
 }
 
-const HERMES_BIN = "/home/liinz/.local/bin/hermes";
-const NPM_BIN = "/home/liinz/.nvm/versions/node/v24.20.0/bin/npm";
+const HERMES_BIN = "/home/liinz/.hermes/hermes-agent/.hermes/bin/hermes";
+const NPM_BIN = "/home/liinz/.nvm/versions/node/v24.21.0/bin/npm";
 
 const UPDATE_COMMANDS: Record<UpdateTarget, { label: string; command: string; timeout: number }> = {
   hermes: {
@@ -49,6 +49,19 @@ export async function runUpdate(target: UpdateTarget): Promise<UpdateResult> {
   const steps: UpdateStep[] = [];
 
   const upd = UPDATE_COMMANDS[target];
+  // Fail fast with a clear error if the required binary is missing.
+  const bin = upd.command.split(" ")[0] ?? "";
+  const binOut = await run(`test -x "${bin}" && echo ok`, 3000);
+  if (binOut !== "ok") {
+    steps.push({
+      label: upd.label,
+      command: upd.command,
+      status: "failed",
+      output: `binary tidak ditemukan atau tidak executable: ${bin}`,
+    });
+    return { target, ok: false, steps };
+  }
+
   const updOut = await run(upd.command, upd.timeout);
   const updOk = updOut !== null;
   steps.push({ label: upd.label, command: upd.command, status: updOk ? "ok" : "failed", output: updOut });

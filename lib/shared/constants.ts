@@ -6,6 +6,9 @@ export const SERVICE_WHITELIST = [
   "hermes-dashboard",
   "9router",
   "pc-monitor",
+  "silverbullet",
+  "vault-sync",
+  "obsidian-livesync",
 ] as const;
 
 export type ServiceName = (typeof SERVICE_WHITELIST)[number];
@@ -16,17 +19,24 @@ export const MONITORED_SERVICES: ServiceName[] = [
   "hermes-gateway",
   "hermes-dashboard",
   "9router",
+  "silverbullet",
+  "vault-sync",
+  "obsidian-livesync",
 ];
 
 export const PORT_LABELS: Record<number, string> = {
   22: "SSH",
   9119: "Hermes",
   20128: "9Router",
+  4210: "SilverBullet",
+  5984: "CouchDB",
 };
 
-/** Public URLs per service — services not listed have no external link. */
+/** Public URLs per service — via Tailscale IP (100.99.85.79). */
 export const SERVICE_LINKS: Record<string, string> = {
-  "pc-monitor": "https://liinz-pc.tail5b605b.ts.net",
-  "hermes-dashboard": "http://liinz-pc.tail5b605b.ts.net:9119",
-  "9router": "http://liinz-pc.tail5b605b.ts.net:20128",
+  "pc-monitor": "http://100.99.85.79:9203",
+  "hermes-dashboard": "http://100.99.85.79:9119",
+  "9router": "http://100.99.85.79:20128",
+  "silverbullet": "http://100.99.85.79:4210",
+  "obsidian-livesync": "http://100.99.85.79:5984/_utils",
 };

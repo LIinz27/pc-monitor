@@ -52,9 +52,12 @@ export function NotificationBell() {
   }, []);
 
   useEffect(() => {
-    poll();
+    const start = setTimeout(() => poll(), 0);
     const id = setInterval(poll, POLL_MS);
-    return () => clearInterval(id);
+    return () => {
+      clearTimeout(start);
+      clearInterval(id);
+    };
   }, [poll]);
 
   // Close on outside click / Escape
@@ -75,19 +78,16 @@ export function NotificationBell() {
   }, [open]);
 
   const toggle = () => {
-    setOpen((v) => {
-      const next = !v;
-      if (next) {
-        // Opening marks current versions as seen
-        const seen = loadSeen();
-        for (const [k, v] of Object.entries(updates)) {
-          if (v?.updateAvailable && v.latest) seen[k] = v.latest;
-        }
-        localStorage.setItem(SEEN_KEY, JSON.stringify(seen));
-        setUnread(0);
+    if (!open) {
+      // Opening marks current versions as seen
+      const seen = loadSeen();
+      for (const [k, v] of Object.entries(updates)) {
+        if (v?.updateAvailable && v.latest) seen[k] = v.latest;
       }
-      return next;
-    });
+      localStorage.setItem(SEEN_KEY, JSON.stringify(seen));
+      setUnread(0);
+    }
+    setOpen(!open);
   };
 
   const available = Object.entries(updates).filter(([, v]) => v?.updateAvailable);

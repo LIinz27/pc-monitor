@@ -17,7 +17,7 @@ const firaSans = Fira_Sans({
 
 export const metadata: Metadata = {
   title: "LIinz-PC Monitor",
-  description: "Windows PC & WSL2 System Monitoring Dashboard",
+  description: "Proxmox VM System Monitoring Dashboard",
 };
 
 const themeInitScript = `(function(){try{var k=localStorage.getItem("pcm.theme");if(k==="sakura-night"||k==="sakura-blossom"){document.documentElement.setAttribute("data-theme",k)}else{document.documentElement.setAttribute("data-theme","bengal")}}catch(e){document.documentElement.setAttribute("data-theme","bengal")}})();`;

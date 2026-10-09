@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/primitives/Badge";
 import { Button } from "@/components/ui/primitives/Button";
 import { useThemeColors, fontSize, fontWeight, spacing } from "@/lib/tokens";
 
-export function TailscaleCard({ serve, status, ip }: { serve: string | null; status: string | null; ip: string | null }) {
+export function TailscaleCard({ status, ip }: { status: string | null; ip: string | null }) {
   const colors = useThemeColors();
   const handleCopy = async (text: string) => {
     try {
@@ -20,7 +20,7 @@ export function TailscaleCard({ serve, status, ip }: { serve: string | null; sta
     <Panel
       title="Tailscale"
       style={{ height: "100%" }}
-      actions={<Badge variant={active ? "success" : "neutral"}>{status ?? "unknown"}</Badge>}
+      actions={<Badge variant={active ? "success" : "neutral"}>{active ? "online" : "offline"}</Badge>}
     >
       <div style={{ display: "flex", flexDirection: "column", gap: spacing.xs }}>
         <div style={{ display: "flex", alignItems: "center", gap: spacing.sm }}>
@@ -34,7 +34,7 @@ export function TailscaleCard({ serve, status, ip }: { serve: string | null; sta
               color: colors.text.primary,
             }}
           >
-            {ip || "— No IP found —"}
+            {ip || "— offline —"}
           </span>
           {ip && (
             <Button variant="ghost" size="sm" aria-label="Copy IP" title="Copy IP" onClick={() => handleCopy(ip)} style={{ height: 22, padding: "0 4px", color: colors.text.secondary }}>
@@ -42,13 +42,9 @@ export function TailscaleCard({ serve, status, ip }: { serve: string | null; sta
             </Button>
           )}
         </div>
-        {serve && (
-          <div style={{ fontSize: fontSize.xs, color: colors.text.secondary, display: "flex", alignItems: "center", gap: spacing.xs }}>
-            <span style={{ color: colors.text.muted }}>serve:</span>
-            <span style={{ fontFamily: "var(--font-fira-code), ui-monospace, monospace", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0 }}>{serve}</span>
-            <Button variant="ghost" size="sm" aria-label="Copy serve URL" title="Copy serve URL" onClick={() => handleCopy(serve)} style={{ height: 20, padding: "0 4px", color: colors.text.secondary }}>
-              <Copy size={12} />
-            </Button>
+        {status && (
+          <div style={{ fontSize: fontSize.xs, color: colors.text.secondary, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+            {status}
           </div>
         )}
       </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect } from "react";
+import React, { useCallback } from "react";
 import { useThemeColors, borderRadius, fontSize, fontWeight, spacing } from "@/lib/tokens";
 
 interface Toast {

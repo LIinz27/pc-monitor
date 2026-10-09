@@ -6,7 +6,7 @@ import { SERVICE_WHITELIST } from "@/lib/shared/constants";
 import { Panel } from "@/components/ui/primitives/Panel";
 import { Badge, BadgeVariant } from "@/components/ui/primitives/Badge";
 import { Button } from "@/components/ui/primitives/Button";
-import { useThemeColors, fontSize, fontWeight, layout, spacing } from "@/lib/tokens";
+import { useThemeColors, fontSize, layout, spacing } from "@/lib/tokens";
 
 function levelOf(line: string): BadgeVariant | null {
   const l = line.toLowerCase();
